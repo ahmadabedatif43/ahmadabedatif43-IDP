@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IDP Dashboard — Ahmad K Abdellatif</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,300&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink:       #18181B;
+  --ink2:      #3F3F46;
+  --ink3:      #71717A;
+  --ink4:      #A1A1AA;
+  --paper:     #FAFAF9;
+  --surface:   #FFFFFF;
+  --line:      #E4E4E7;
+  --line2:     #D4D4D8;
+  --purple:    #6D28D9;
+  --purple-l:  #EDE9FE;
+  --teal:      #0D9488;
+  --teal-l:    #CCFBF1;
+  --amber:     #B45309;
+  --amber-l:   #FEF3C7;
+  --green:     #15803D;
+  --green-l:   #DCFCE7;
+  --red:       #B91C1C;
+  --red-l:     #FEE2E2;
+  --blue:      #1D4ED8;
+  --blue-l:    #DBEAFE;
+  --r:         10px;
+  --r-sm:      6px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Sora', sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ── HEADER ── */
+.site-header {
+  background: var(--ink);
+  padding: 2rem 2.5rem 1.75rem;
+  position: relative;
+  overflow: hidden;
+}
+.site-header::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--purple), var(--teal), var(--amber));
+}
+.header-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .15em;
+  color: rgba(255,255,255,.35);
+  text-transform: uppercase;
+  margin-bottom: .5rem;
+}
+.header-name {
+  font-family: 'Fraunces', serif;
+  font-size: 1.75rem;
+  font-weight: 300;
+  color: #fff;
+  line-height: 1.2;
+  margin-bottom: .2rem;
+}
+.header-name em { font-style: italic; color: #C4B5FD; }
+.header-meta {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  margin-top: .6rem;
+}
+.header-meta span {
+  font-size: 11px;
+  color: rgba(255,255,255,.4);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.header-meta span::before { content: '·'; color: rgba(255,255,255,.2); }
+.header-meta span:first-child::before { display: none; }
+.header-right {
+  position: absolute;
+  top: 1.5rem;
+  right: 2rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sync-indicator {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.15);
+  color: rgba(255,255,255,.4);
+  transition: all .3s;
+}
+.sync-indicator.syncing { border-color: #C4B5FD; color: #C4B5FD; }
+.sync-indicator.saved   { border-color: #6EE7B7; color: #6EE7B7; }
+.sync-indicator.error   { border-color: #FCA5A5; color: #FCA5A5; }
+
+/* ── LAYOUT ── */
+.container { max-width: 1020px; margin: 0 auto; padding: 2rem 1.5rem 5rem; }
+
+/* ── STATS ── */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  gap: 10px;
+  margin-bottom: 2rem;
+}
+.stat {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 1rem 1.1rem;
+}
+.stat-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--ink4);
+  margin-bottom: .35rem;
+}
+.stat-value {
+  font-family: 'Fraunces', serif;
+  font-size: 2rem;
+  font-weight: 300;
+  line-height: 1;
+  color: var(--ink);
+}
+.stat-value.green { color: var(--green); }
+.stat-value.amber { color: var(--amber); }
+
+/* ── SECTION HEADING ── */
+.sec-head {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--ink4);
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin: 2rem 0 .85rem;
+}
+.sec-head::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+
+/* ── WEEKLY LOG ── */
+.weekly-log {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  margin-bottom: 2rem;
+  overflow: hidden;
+}
+.log-head {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.log-head-left { display: flex; align-items: center; gap: 10px; }
+.week-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  background: var(--purple-l);
+  color: var(--purple);
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-weight: 500;
+}
+.log-title { font-size: 13px; font-weight: 500; color: var(--ink); }
+.log-date { font-size: 11px; color: var(--ink4); }
+
+.log-body { padding: 1.1rem 1.25rem; }
+.log-field-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--ink4);
+  margin-bottom: 5px;
+  margin-top: 12px;
+}
+.log-field-label:first-child { margin-top: 0; }
+
+.log-textarea {
+  width: 100%;
+  border: 1px solid var(--line2);
+  border-radius: var(--r-sm);
+  padding: 9px 11px;
+  font-size: 13px;
+  font-family: 'Sora', sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  resize: vertical;
+  min-height: 72px;
+  line-height: 1.6;
+  transition: border-color .15s;
+}
+.log-textarea:focus { outline: none; border-color: var(--purple); background: #fff; }
+.log-textarea::placeholder { color: var(--ink4); }
+
+.log-footer {
+  padding: .85rem 1.25rem;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.add-week-btn {
+  font-size: 12px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px dashed var(--line2);
+  background: transparent;
+  color: var(--ink3);
+  cursor: pointer;
+  font-family: 'Sora', sans-serif;
+  transition: all .15s;
+}
+.add-week-btn:hover { border-color: var(--purple); color: var(--purple); }
+
+/* ── GOAL CARDS ── */
+.goal-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  margin-bottom: 1rem;
+  overflow: hidden;
+  transition: box-shadow .2s;
+}
+.goal-card:hover { box-shadow: 0 4px 24px rgba(0,0,0,.06); }
+
+.goal-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 1rem 1.25rem;
+  cursor: pointer;
+  user-select: none;
+  border-bottom: 1px solid transparent;
+  transition: background .15s;
+}
+.goal-header:hover { background: var(--paper); }
+.goal-card.open .goal-header { border-bottom-color: var(--line); }
+
+.goal-num {
+  font-family: 'Fraunces', serif;
+  font-size: 1.1rem;
+  font-weight: 300;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.gc-1 .goal-num { background: var(--purple-l); color: var(--purple); }
+.gc-2 .goal-num { background: var(--teal-l);   color: var(--teal); }
+.gc-3 .goal-num { background: var(--amber-l);  color: var(--amber); }
+
+.goal-info { flex: 1; }
+.goal-title { font-size: 13px; font-weight: 600; color: var(--ink); }
+.goal-desc  { font-size: 11px; color: var(--ink3); margin-top: 1px; }
+
+.goal-prog {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 100px;
+}
+.prog-track {
+  flex: 1;
+  height: 4px;
+  background: var(--line);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.prog-fill { height: 100%; border-radius: 999px; transition: width .4s; }
+.gc-1 .prog-fill { background: var(--purple); }
+.gc-2 .prog-fill { background: var(--teal); }
+.gc-3 .prog-fill { background: var(--amber); }
+.prog-pct {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--ink4);
+  min-width: 32px;
+  text-align: right;
+}
+
+.tl-pill {
+  font-size: 10px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.gc-1 .tl-pill { background: var(--purple-l); color: var(--purple); }
+.gc-2 .tl-pill { background: var(--teal-l);   color: var(--teal); }
+.gc-3 .tl-pill { background: var(--amber-l);  color: var(--amber); }
+
+.chevron {
+  font-size: 10px;
+  color: var(--ink4);
+  transition: transform .2s;
+  flex-shrink: 0;
+}
+.goal-card.open .chevron { transform: rotate(90deg); }
+
+/* ── GOAL BODY ── */
+.goal-body { display: none; }
+.goal-card.open .goal-body { display: block; }
+
+.action-section-lbl {
+  padding: .5rem 1.25rem;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ink4);
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+.tp70 { color: var(--blue); }
+.tp20 { color: var(--purple); }
+.tp10 { color: var(--teal); }
+
+.action-row { border-bottom: 1px solid var(--line); }
+.action-row:last-child { border-bottom: none; }
+
+.action-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 1.25rem;
+  cursor: pointer;
+}
+.action-top:hover { background: var(--paper); }
+
+.type-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 500;
+  padding: 2px 6px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  letter-spacing: .03em;
+}
+.tag70 { background: var(--blue-l);   color: var(--blue); }
+.tag20 { background: var(--purple-l); color: var(--purple); }
+.tag10 { background: var(--teal-l);   color: var(--teal); }
+
+.action-label { flex: 1; font-size: 12.5px; color: var(--ink); line-height: 1.5; }
+
+.status-sel {
+  appearance: none;
+  border: 1px solid var(--line2);
+  border-radius: 999px;
+  padding: 3px 22px 3px 9px;
+  font-size: 11px;
+  font-weight: 500;
+  font-family: 'Sora', sans-serif;
+  background: var(--surface);
+  cursor: pointer;
+  flex-shrink: 0;
+  color: var(--ink3);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23A1A1AA'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 7px center;
+  transition: all .15s;
+}
+.status-sel.not-started { border-color: var(--line2); color: var(--ink4); }
+.status-sel.in-progress { border-color: var(--amber); color: var(--amber); background-color: var(--amber-l); }
+.status-sel.complete    { border-color: var(--green); color: var(--green); background-color: var(--green-l); }
+
+.row-chev { font-size: 10px; color: var(--ink4); flex-shrink: 0; transition: transform .2s; }
+.action-row.open .row-chev { transform: rotate(90deg); }
+
+.action-detail {
+  display: none;
+  padding: 10px 1.25rem 14px;
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+}
+.action-row.open .action-detail { display: block; }
+
+.det-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--ink4);
+  margin: 10px 0 5px;
+}
+.det-label:first-child { margin-top: 0; }
+
+.ev-wrap { display: flex; flex-wrap: wrap; gap: 5px; }
+.ev-chip {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line2);
+  color: var(--ink3);
+  background: var(--surface);
+}
+
+.notes-ta {
+  width: 100%;
+  border: 1px solid var(--line2);
+  border-radius: var(--r-sm);
+  padding: 8px 10px;
+  font-size: 12.5px;
+  font-family: 'Sora', sans-serif;
+  color: var(--ink);
+  background: var(--surface);
+  resize: vertical;
+  min-height: 60px;
+  line-height: 1.6;
+  transition: border-color .15s;
+}
+.notes-ta:focus { outline: none; border-color: var(--purple); }
+.notes-ta::placeholder { color: var(--ink4); }
+
+.det-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.date-in {
+  border: 1px solid var(--line2);
+  border-radius: var(--r-sm);
+  padding: 5px 8px;
+  font-size: 12px;
+  font-family: 'Sora', sans-serif;
+  color: var(--ink);
+  background: var(--surface);
+}
+.date-in:focus { outline: none; border-color: var(--purple); }
+.saved-flash { font-size: 11px; color: var(--green); font-weight: 500; display: none; }
+
+/* ── SAVE PANEL ── */
+.save-panel {
+  background: var(--ink);
+  border-radius: var(--r);
+  padding: 1.25rem 1.5rem;
+  margin-top: 2rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+.save-panel-info { flex: 1; min-width: 220px; }
+.save-title {
+  font-family: 'Fraunces', serif;
+  font-size: 1rem;
+  font-weight: 300;
+  color: #fff;
+  margin-bottom: .3rem;
+}
+.save-sub { font-size: 11px; color: rgba(255,255,255,.4); line-height: 1.6; }
+.save-fields { display: flex; flex-direction: column; gap: 8px; min-width: 280px; }
+.token-wrap { display: flex; gap: 8px; }
+.token-input {
+  flex: 1;
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: var(--r-sm);
+  padding: 8px 11px;
+  font-size: 12px;
+  font-family: 'JetBrains Mono', monospace;
+  color: #fff;
+  background: rgba(255,255,255,.07);
+  transition: border-color .15s;
+}
+.token-input:focus { outline: none; border-color: #C4B5FD; }
+.token-input::placeholder { color: rgba(255,255,255,.25); }
+.push-btn {
+  background: #6D28D9;
+  color: #fff;
+  border: none;
+  border-radius: var(--r-sm);
+  padding: 8px 18px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: 'Sora', sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity .15s;
+}
+.push-btn:hover { opacity: .85; }
+.push-btn:disabled { opacity: .4; cursor: not-allowed; }
+.token-hint {
+  font-size: 10px;
+  color: rgba(255,255,255,.3);
+  line-height: 1.6;
+}
+.token-hint a { color: #C4B5FD; }
+.push-status {
+  font-size: 11px;
+  margin-top: 4px;
+  min-height: 16px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.push-status.ok  { color: #6EE7B7; }
+.push-status.err { color: #FCA5A5; }
+.push-status.ing { color: #C4B5FD; }
+
+/* ── TRAINER VIEW BANNER ── */
+.trainer-banner {
+  background: var(--blue-l);
+  border: 1px solid #BFDBFE;
+  border-radius: var(--r);
+  padding: .85rem 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 1.5rem;
+  font-size: 12px;
+  color: var(--blue);
+}
+
+/* ── FOOTER ── */
+footer {
+  text-align: center;
+  padding: 2rem;
+  font-size: 10px;
+  letter-spacing: .06em;
+  color: var(--ink4);
+  border-top: 1px solid var(--line);
+  margin-top: 3rem;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+@media (max-width:640px) {
+  .site-header { padding: 1.5rem 1.25rem 1.25rem; }
+  .container { padding: 1.25rem 1rem 4rem; }
+  .stats-row { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .save-panel { flex-direction: column; }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+.goal-body { animation: fadeUp .18s ease; }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-eyebrow">Individual Development Plan · Progress Dashboard</div>
+  <div class="header-name">Ahmad K <em>Abdellatif</em></div>
+  <div class="header-meta">
+    <span>HVAC Sr. Operations Manager</span>
+    <span>Trainer: Rawan</span>
+    <span>Started: February 2026</span>
+    <span id="hdr-updated"></span>
+  </div>
+  <div class="header-right">
+    <div class="sync-indicator" id="sync-ind">github-linked</div>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="trainer-banner" id="trainer-banner" style="display:none">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a7 7 0 1 1 0 14A7 7 0 0 1 8 1zm0 1.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11zm0 2.25a.75.75 0 1 1 0 1.5.75.75 0 0 1 0-1.5zm0 2.5c.414 0 .75.336.75.75v3a.75.75 0 0 1-1.5 0V8a.75.75 0 0 1 .75-.75z"/></svg>
+    <span>You are viewing Ahmad's IDP dashboard in <strong>read-only</strong> mode. Last updated: <span id="trainer-date"></span></span>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat"><div class="stat-label">Total actions</div><div class="stat-value">12</div></div>
+    <div class="stat"><div class="stat-label">Complete</div><div class="stat-value green" id="s-done">0</div></div>
+    <div class="stat"><div class="stat-label">In progress</div><div class="stat-value amber" id="s-prog">0</div></div>
+    <div class="stat"><div class="stat-label">Overall</div><div class="stat-value" id="s-pct">0%</div></div>
+  </div>
+
+  <!-- Weekly log -->
+  <div class="sec-head">Weekly progress log</div>
+  <div id="weekly-log-container"></div>
+  <button class="add-week-btn" id="add-week-btn" onclick="addWeek()">+ Add this week's update</button>
+
+  <!-- Goals -->
+  <div class="sec-head" style="margin-top:2.25rem">Development goals</div>
+  <div id="goals-container"></div>
+
+  <!-- Save to GitHub panel -->
+  <div class="save-panel" id="save-panel">
+    <div class="save-panel-info">
+      <div class="save-title">Push updates to GitHub</div>
+      <div class="save-sub">
+        Enter your Personal Access Token to save directly to<br>
+        <strong style="color:rgba(255,255,255,.6)">ahmadabedatif43/IDP</strong> — Rawan's URL updates in ~60 seconds.
+      </div>
+    </div>
+    <div class="save-fields">
+      <div class="token-wrap">
+        <input type="password" class="token-input" id="gh-token" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx">
+        <button class="push-btn" onclick="pushToGitHub()" id="push-btn">Save &amp; Push</button>
+      </div>
+      <div class="token-hint">
+        Generate at <a href="https://github.com/settings/tokens/new" target="_blank">github.com/settings/tokens</a> → select <strong style="color:rgba(255,255,255,.5)">repo</strong> scope. Token is never stored.
+      </div>
+      <div class="push-status" id="push-status"></div>
+    </div>
+  </div>
+
+</div>
+
+<footer>IDP Dashboard · ahmadabedatif43/IDP · Auto-deploys via GitHub Actions · <span id="footer-date"></span></footer>
+
+<script>
+/* ───────────────────────────────────────────
+   CONFIG
+─────────────────────────────────────────── */
+const REPO_OWNER = 'ahmadabedatif43';
+const REPO_NAME  = 'IDP';
+const REPO_FILE  = 'index.html';
+const REPO_BRANCH = 'main';
+
+/* ───────────────────────────────────────────
+   DATA
+─────────────────────────────────────────── */
+const GOALS = [
+  {
+    id:'g1', cls:'gc-1', num:1,
+    title:'Strengthen Strategic Thinking',
+    desc:'Connect team goals with broader business strategy',
+    timeline:'6 months',
+    sections:[
+      { label:'70% — On the job', tag:'70%', tagCls:'tag70', lblCls:'tp70', actions:[
+        { id:'g1a1', text:'Lead one quarterly strategic planning discussion for the team',
+          evidence:['Meeting agenda & slides','Attendee list','Date & key outcomes'] },
+        { id:'g1a2', text:'Review business performance reports monthly and share 2–3 insights',
+          evidence:['Written insight briefs (3+)','Distribution email trail','Manager confirmation'] },
+      ]},
+      { label:'20% — Learning from others', tag:'20%', tagCls:'tag20', lblCls:'tp20', actions:[
+        { id:'g1a3', text:'Participate in a business strategy workshop or internal strategy session',
+          evidence:['Session name & date','Attendance confirmation','Takeaways note'] },
+        { id:'g1a4', text:'Shadow a senior leader during at least one strategic planning review',
+          evidence:['Sponsor name & title','Date of session','Written reflection note'] },
+      ]},
+      { label:'10% — Formal learning', tag:'10%', tagCls:'tag10', lblCls:'tp10', actions:[
+        { id:'g1a5', text:'Complete an executive education module on business strategy',
+          evidence:['Program name, provider & dates','Certificate of completion','Applied concepts'] },
+      ]},
+    ]
+  },
+  {
+    id:'g2', cls:'gc-2', num:2,
+    title:'Enhance Stakeholder Management',
+    desc:'Build cross-functional relationships to improve outcomes',
+    timeline:'4–6 months',
+    sections:[
+      { label:'70% — On the job', tag:'70%', tagCls:'tag70', lblCls:'tp70', actions:[
+        { id:'g2a1', text:'Map key stakeholders and hold monthly touchpoints with at least 3',
+          evidence:['Stakeholder map document','Meeting log with dates','Names & functions'] },
+        { id:'g2a2', text:'Lead one cross-functional initiative involving multiple teams',
+          evidence:['Project name & scope','Departments involved','Your role & outcome'] },
+        { id:'g2a3', text:'Reflect and log learning points after key stakeholder interactions',
+          evidence:['Reflection log (3+ entries)','Dates & stakeholders','Approach changes'] },
+      ]},
+      { label:'20% — Learning from others', tag:'20%', tagCls:'tag20', lblCls:'tp20', actions:[
+        { id:'g2a4', text:'Seek mentoring from a senior colleague on stakeholder management',
+          evidence:['Mentor name & title','Sessions held','3 key insights applied'] },
+      ]},
+    ]
+  },
+  {
+    id:'g3', cls:'gc-3', num:3,
+    title:'Improve Coaching & Team Development',
+    desc:'Embed coaching culture and develop high-potential team members',
+    timeline:'5 months',
+    sections:[
+      { label:'70% — On the job', tag:'70%', tagCls:'tag70', lblCls:'tp70', actions:[
+        { id:'g3a1', text:'Conduct structured monthly development conversations with all direct reports',
+          evidence:['Meeting log with dates','Framework used (GROW)','Notes per session'] },
+        { id:'g3a2', text:'Identify 2 HiPos and co-create development plans with milestones',
+          evidence:['Written plans for 2 people','Milestone records','Check-in dates'] },
+        { id:'g3a3', text:'Practice SBI feedback method in all performance conversations',
+          evidence:['Self-assessment examples','Manager observation','Team feedback'] },
+      ]},
+      { label:'10% — Formal learning', tag:'10%', tagCls:'tag10', lblCls:'tp10', actions:[
+        { id:'g3a4', text:'Attend a coaching or people leadership workshop',
+          evidence:['Program name, provider & dates','Certificate','Concepts applied'] },
+      ]},
+    ]
+  }
+];
+
+/* ───────────────────────────────────────────
+   STATE  (seeded with known progress)
+─────────────────────────────────────────── */
+const DEFAULT_STATE = {
+  lastUpdated: '',
+  actions: {
+    g1a1:{status:'complete',   notes:'Led Q1 strategic planning discussion. Agenda documented.',    date:'2026-02-15'},
+    g1a2:{status:'complete',   notes:'Monthly insight briefs shared for Jan & Feb 2026.',           date:'2026-03-01'},
+    g1a3:{status:'complete',   notes:'Attended internal strategy session. Takeaways documented.',   date:'2026-02-20'},
+    g1a4:{status:'in-progress',notes:'Shadowed senior leader. Reflection note drafted.',            date:'2026-03-10'},
+    g1a5:{status:'in-progress',notes:'Enrolled in executive education programme. Certificate pending.', date:''},
+    g2a1:{status:'in-progress',notes:'Stakeholder map drafted. Monthly 1:1s booked with 3 people.',date:'2026-03-05'},
+    g2a2:{status:'in-progress',notes:'Leading cross-functional initiative. Kick-off completed.',    date:'2026-03-12'},
+    g2a3:{status:'in-progress',notes:'Reflection log started. 2 entries completed.',               date:'2026-03-15'},
+    g2a4:{status:'in-progress',notes:'2 mentoring sessions held with senior colleague.',            date:'2026-03-08'},
+    g3a1:{status:'in-progress',notes:'Monthly 1:1s running for Jan & Feb using GROW model.',       date:'2026-03-01'},
+    g3a2:{status:'in-progress',notes:'2 HiPo plans co-created. Milestone review due Month 3.',     date:'2026-02-28'},
+    g3a3:{status:'in-progress',notes:'SBI applied in Feb mid-cycle reviews. Manager to observe.',  date:'2026-03-05'},
+    g3a4:{status:'in-progress',notes:'Coaching workshop scheduled for Month 2.',                   date:''},
+  },
+  weeklyLog: [
+    {
+      week: 'Week 1–4 (Feb 2026)',
+      date: '2026-02-28',
+      whatDone:    'Led Q1 strategic planning discussion. Attended strategy session. Started monthly development 1:1s with all direct reports. Co-created HiPo development plans for 2 team members.',
+      evidence:    'Planning discussion agenda saved. Strategy session attendance confirmed. 1:1 notes documented.',
+      blockers:    'Manager support for formal nominations still pending — conversation scheduled.',
+      nextWeek:    'Finalise reflection note from senior leader shadowing. Begin stakeholder touchpoint cadence.'
+    }
+  ]
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('idp_v2');
+    return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(DEFAULT_STATE));
+  } catch(e) { return JSON.parse(JSON.stringify(DEFAULT_STATE)); }
+}
+function saveState() {
+  state.lastUpdated = new Date().toISOString();
+  localStorage.setItem('idp_v2', JSON.stringify(state));
+  updateStats();
+  updateGoalBars();
+  setHeaderDate(state.lastUpdated);
+}
+
+let state = loadState();
+
+/* ───────────────────────────────────────────
+   STATS
+─────────────────────────────────────────── */
+function updateStats() {
+  let done=0, prog=0, total=0;
+  Object.values(state.actions).forEach(a => {
+    total++;
+    if(a.status==='complete') done++;
+    else if(a.status==='in-progress') prog++;
+  });
+  document.getElementById('s-done').textContent = done;
+  document.getElementById('s-prog').textContent = prog;
+  document.getElementById('s-pct').textContent  = Math.round((done/total)*100)+'%';
+}
+
+function updateGoalBars() {
+  GOALS.forEach(g => {
+    let total=0, score=0;
+    g.sections.forEach(s => s.actions.forEach(a => {
+      total++;
+      const st = (state.actions[a.id]||{}).status||'not-started';
+      if(st==='complete') score++;
+      else if(st==='in-progress') score+=0.5;
+    }));
+    const pct = Math.round((score/total)*100);
+    const bar = document.getElementById('bar-'+g.id);
+    const pctEl = document.getElementById('pct-'+g.id);
+    if(bar) bar.style.width=pct+'%';
+    if(pctEl) pctEl.textContent=pct+'%';
+  });
+}
+
+function setHeaderDate(iso) {
+  const el = document.getElementById('hdr-updated');
+  if(el && iso) el.textContent = 'Updated: '+new Date(iso).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+}
+
+/* ───────────────────────────────────────────
+   WEEKLY LOG
+─────────────────────────────────────────── */
+function renderWeeklyLog() {
+  const container = document.getElementById('weekly-log-container');
+  container.innerHTML = '';
+  (state.weeklyLog||[]).forEach((entry, i) => {
+    const div = document.createElement('div');
+    div.className = 'weekly-log';
+    div.innerHTML = `
+      <div class="log-head">
+        <div class="log-head-left">
+          <span class="week-badge">Week ${i+1}</span>
+          <span class="log-title">Weekly Summary</span>
+        </div>
+        <span class="log-date">${entry.date||''}</span>
+      </div>
+      <div class="log-body">
+        <div class="log-field-label">What I did this week</div>
+        <textarea class="log-textarea" data-log="${i}" data-field="whatDone" placeholder="Describe what you worked on, actions completed, sessions held...">${entry.whatDone||''}</textarea>
+        <div class="log-field-label">Evidence collected</div>
+        <textarea class="log-textarea" data-log="${i}" data-field="evidence" placeholder="List any documents, emails, certificates, meeting notes collected...">${entry.evidence||''}</textarea>
+        <div class="log-field-label">Blockers or support needed</div>
+        <textarea class="log-textarea" style="min-height:52px" data-log="${i}" data-field="blockers" placeholder="Any obstacles this week?">${entry.blockers||''}</textarea>
+        <div class="log-field-label">Plan for next week</div>
+        <textarea class="log-textarea" style="min-height:52px" data-log="${i}" data-field="nextWeek" placeholder="What will you focus on next week?">${entry.nextWeek||''}</textarea>
+      </div>
+      <div class="log-footer">
+        <input type="date" class="date-in" value="${entry.date||''}" data-log="${i}" data-field="date" style="font-size:12px">
+        <button class="add-week-btn" onclick="removeWeek(${i})" style="border-color:#FCA5A5;color:#B91C1C">Remove</button>
+      </div>`;
+    container.appendChild(div);
+  });
+
+  container.querySelectorAll('[data-log]').forEach(el => {
+    el.addEventListener('change', e => {
+      const idx   = +e.target.dataset.log;
+      const field = e.target.dataset.field;
+      state.weeklyLog[idx][field] = e.target.value;
+      saveState();
+    });
+    el.addEventListener('input', e => {
+      const idx   = +e.target.dataset.log;
+      const field = e.target.dataset.field;
+      state.weeklyLog[idx][field] = e.target.value;
+    });
+  });
+}
+
+function addWeek() {
+  const n = (state.weeklyLog||[]).length + 1;
+  const today = new Date().toISOString().split('T')[0];
+  state.weeklyLog = state.weeklyLog||[];
+  state.weeklyLog.push({ week:`Week ${n}`, date:today, whatDone:'', evidence:'', blockers:'', nextWeek:'' });
+  saveState();
+  renderWeeklyLog();
+  document.getElementById('weekly-log-container').lastElementChild?.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function removeWeek(i) {
+  if(!confirm('Remove this week\'s entry?')) return;
+  state.weeklyLog.splice(i, 1);
+  saveState();
+  renderWeeklyLog();
+}
+
+/* ───────────────────────────────────────────
+   GOALS
+─────────────────────────────────────────── */
+function renderGoals() {
+  const container = document.getElementById('goals-container');
+  GOALS.forEach(g => {
+    const card = document.createElement('div');
+    card.className = `goal-card ${g.cls}`;
+    card.id = 'gc-'+g.id;
+
+    let sectHTML = '';
+    g.sections.forEach(sec => {
+      sectHTML += `<div class="action-section-lbl"><span class="${sec.lblCls}">${sec.label}</span></div>`;
+      sec.actions.forEach(a => {
+        const s = state.actions[a.id] || {status:'not-started', notes:'', date:''};
+        const evChips = a.evidence.map(e=>`<span class="ev-chip">${e}</span>`).join('');
+        sectHTML += `
+        <div class="action-row${s.status!=='not-started'?' open':''}" id="ar-${a.id}">
+          <div class="action-top" onclick="toggleAction('${a.id}')">
+            <span class="type-tag ${sec.tagCls}">${sec.tag}</span>
+            <span class="action-label">${a.text}</span>
+            <select class="status-sel ${s.status}" id="sel-${a.id}"
+              onclick="event.stopPropagation()"
+              onchange="onStatus('${a.id}',this.value)">
+              <option value="not-started"${s.status==='not-started'?' selected':''}>Not started</option>
+              <option value="in-progress"${s.status==='in-progress'?' selected':''}>In progress</option>
+              <option value="complete"${s.status==='complete'?' selected':''}>Complete</option>
+            </select>
+            <span class="row-chev">▶</span>
+          </div>
+          <div class="action-detail">
+            <div class="det-label">Evidence to collect</div>
+            <div class="ev-wrap">${evChips}</div>
+            <div class="det-label">Progress notes</div>
+            <textarea class="notes-ta" id="notes-${a.id}"
+              placeholder="What have you done? What evidence do you have?">${s.notes||''}</textarea>
+            <div class="det-row">
+              <input type="date" class="date-in" id="date-${a.id}" value="${s.date||''}">
+              <button class="add-week-btn" onclick="saveAction('${a.id}')" style="border-color:var(--purple);color:var(--purple)">Save note</button>
+              <span class="saved-flash" id="fl-${a.id}">Saved ✓</span>
+            </div>
+          </div>
+        </div>`;
+      });
+    });
+
+    card.innerHTML = `
+      <div class="goal-header" onclick="toggleGoal('${g.id}')">
+        <div class="goal-num">${g.num}</div>
+        <div class="goal-info">
+          <div class="goal-title">${g.title}</div>
+          <div class="goal-desc">${g.desc}</div>
+        </div>
+        <div class="goal-prog">
+          <div class="prog-track"><div class="prog-fill" id="bar-${g.id}" style="width:0%"></div></div>
+          <div class="prog-pct" id="pct-${g.id}">0%</div>
+        </div>
+        <div class="tl-pill">${g.timeline}</div>
+        <div class="chevron">▶</div>
+      </div>
+      <div class="goal-body">${sectHTML}</div>`;
+    container.appendChild(card);
+  });
+}
+
+function toggleGoal(id) {
+  document.getElementById('gc-'+id).classList.toggle('open');
+}
+function toggleAction(id) {
+  document.getElementById('ar-'+id).classList.toggle('open');
+}
+function onStatus(id, val) {
+  const sel = document.getElementById('sel-'+id);
+  sel.className = 'status-sel '+val;
+  state.actions[id] = state.actions[id]||{};
+  state.actions[id].status = val;
+  saveState();
+}
+function saveAction(id) {
+  state.actions[id] = state.actions[id]||{};
+  state.actions[id].notes = document.getElementById('notes-'+id).value;
+  state.actions[id].date  = document.getElementById('date-'+id).value;
+  state.actions[id].status= document.getElementById('sel-'+id).value;
+  saveState();
+  const fl = document.getElementById('fl-'+id);
+  fl.style.display='inline';
+  setTimeout(()=>fl.style.display='none',2000);
+}
+
+/* ───────────────────────────────────────────
+   GITHUB PUSH
+─────────────────────────────────────────── */
+async function pushToGitHub() {
+  const token = document.getElementById('gh-token').value.trim();
+  if(!token){ setStatus('err','Please enter your GitHub token first.'); return; }
+
+  const btn = document.getElementById('push-btn');
+  const ind = document.getElementById('sync-ind');
+  btn.disabled = true;
+  ind.className = 'sync-indicator syncing';
+  ind.textContent = 'syncing...';
+  setStatus('ing','Connecting to GitHub...');
+
+  try {
+    // 1. Get current file SHA
+    setStatus('ing','Getting current file...');
+    const infoRes = await fetch(
+      `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${REPO_FILE}?ref=${REPO_BRANCH}`,
+      { headers:{ Authorization:`token ${token}`, Accept:'application/vnd.github.v3+json' } }
+    );
+    if(!infoRes.ok) throw new Error(`Cannot read file: ${infoRes.status} ${await infoRes.text()}`);
+    const info = await infoRes.json();
+    const sha  = info.sha;
+
+    // 2. Build new HTML with baked-in state
+    setStatus('ing','Building updated file...');
+    const newHTML = buildHTML();
+    const encoded = btoa(unescape(encodeURIComponent(newHTML)));
+
+    // 3. Commit
+    setStatus('ing','Pushing to GitHub...');
+    const now = new Date().toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+    const putRes = await fetch(
+      `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${REPO_FILE}`,
+      {
+        method:'PUT',
+        headers:{ Authorization:`token ${token}`, Accept:'application/vnd.github.v3+json', 'Content-Type':'application/json' },
+        body: JSON.stringify({
+          message: `IDP update — ${now}`,
+          content: encoded,
+          sha: sha,
+          branch: REPO_BRANCH
+        })
+      }
+    );
+    if(!putRes.ok) throw new Error(`Push failed: ${putRes.status} ${await putRes.text()}`);
+
+    ind.className = 'sync-indicator saved';
+    ind.textContent = 'saved ✓';
+    setStatus('ok','Pushed! Rawan\'s URL updates in ~60 seconds.');
+    setTimeout(()=>{ ind.className='sync-indicator'; ind.textContent='github-linked'; },8000);
+  } catch(e) {
+    ind.className = 'sync-indicator error';
+    ind.textContent = 'error';
+    setStatus('err', e.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function setStatus(type, msg) {
+  const el = document.getElementById('push-status');
+  el.className = 'push-status '+type;
+  el.textContent = msg;
+}
+
+function buildHTML() {
+  const stateJSON = JSON.stringify(state);
+  const src = document.documentElement.outerHTML;
+  const inject = `<script>
+    (function(){
+      try { localStorage.setItem('idp_v2', ${JSON.stringify(stateJSON)}); } catch(e) {}
+    })();
+  <\/script>`;
+  return src.replace('</body>', inject + '</body>');
+}
+
+/* ───────────────────────────────────────────
+   TRAINER VIEW DETECTION
+─────────────────────────────────────────── */
+function checkTrainerView() {
+  const params = new URLSearchParams(window.location.search);
+  if(params.get('view')==='trainer') {
+    document.getElementById('trainer-banner').style.display='flex';
+    document.getElementById('save-panel').style.display='none';
+    document.getElementById('add-week-btn').style.display='none';
+    document.getElementById('trainer-date').textContent =
+      state.lastUpdated ? new Date(state.lastUpdated).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}) : 'unknown';
+    document.querySelectorAll('.status-sel,.notes-ta,.log-textarea,.date-in').forEach(el=>{
+      el.setAttribute('disabled','');
+      el.style.pointerEvents='none';
+    });
+  }
+}
+
+/* ───────────────────────────────────────────
+   INIT
+─────────────────────────────────────────── */
+const now = new Date();
+document.getElementById('footer-date').textContent = now.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+setHeaderDate(state.lastUpdated);
+
+renderGoals();
+renderWeeklyLog();
+updateStats();
+updateGoalBars();
+checkTrainerView();
+
+// Open Goal 1 by default
+document.getElementById('gc-g1')?.classList.add('open');
+</script>
+</body>
+</html>
